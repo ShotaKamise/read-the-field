@@ -19,6 +19,7 @@ test("server-renders the football deduction game", async () => {
   assert.match(html, /プレーコール推理ゲーム/);
   assert.match(html, /オフェンス/);
   assert.match(html, /ディフェンス/);
+  assert.match(html, /超初心者キャンプ/);
   assert.doesNotMatch(html, /codex-preview/);
   assert.doesNotMatch(html, /react-loading-skeleton/);
 });

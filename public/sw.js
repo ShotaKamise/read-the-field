@@ -1,4 +1,4 @@
-const CACHE = "read-the-field-v1";
+const CACHE = "read-the-field-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg"];
 
 self.addEventListener("install", (event) => {

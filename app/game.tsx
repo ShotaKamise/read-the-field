@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { BeginnerAcademy } from "./academy";
 
 type Mode = "offense" | "defense";
-type Screen = "home" | "stages" | "game";
+type Screen = "home" | "academy" | "stages" | "game";
 type Phase = "call" | "result" | "finished";
 
 type Hypothesis = { id: string; label: string; detail: string };
@@ -315,6 +316,45 @@ const modeCopy = {
   defense: { jp: "ディフェンス", en: "DEFENSE", action: "相手OCの癖を封じろ", color: "blue" },
 };
 
+const CALL_HELP: Record<string, string> = {
+  "Inside Zone": "OLが担当エリアを内側へ押し、RBが空いたGapを選んで走る基本のRun。",
+  "Outside Zone": "OL全体が横へ動き、RBが外側またはCutbackを選ぶRun。",
+  "Quick Slant": "WRが斜め内側へ入り、QBが素早く投げる短いPass。",
+  Mesh: "2人のReceiverが浅く交差するPass。Man Coverageに相手同士をぶつけやすい。",
+  "Four Verticals": "4人が縦へ走り、深い守備を同時に広げるLong Pass。",
+  "Screen Pass": "Rushをあえて前へ通し、その背後でRBへ短く投げるBlitz対策。",
+  "Play Action Boot": "Runを見せてからQBが外へ動き、守備の反応した裏へ投げる。",
+  "HB Draw": "Passのように見せ、Rushが前へ出た後にRBへ渡すRun。",
+  "Cover 1 Robber": "深いSafety1人＋Man Coverage。もう1人が中央の短いPassを狙う。",
+  "Cover 2 Zone": "深いSafety2人が左右半分を担当するZone Coverage。",
+  "Cover 3 Buzz": "深いエリアを3人で分け、Safety1人が短い中央へ降りるZone。",
+  "Cover 4 Quarters": "深いエリアを4人で分け、Long Passを優先して防ぐZone。",
+  "Nickel Blitz": "5人目のDBであるNickel CBをQBへ向かわせるPressure。",
+  "Run Blitz A-Gap": "Center両脇のA-GapへLBを送り、内側Runを早く止める。",
+  "Tampa 2": "Cover 2を基に、MLBが深い中央まで下がるZone Coverage。",
+  "Goal Line Bear": "DLを多く並べ、短い距離の中央Runを最優先で止める守備。",
+};
+
+function explainFormation(name: string) {
+  const parts: string[] = [];
+  if (/11 Personnel/i.test(name)) parts.push("11 Personnel＝RB1人・TE1人・WR3人");
+  if (/12 Personnel/i.test(name)) parts.push("12 Personnel＝RB1人・TE2人・WR2人");
+  if (/Singleback/i.test(name)) parts.push("Singleback＝QBの後ろにRBが1人だけいる形");
+  if (/Shotgun/i.test(name)) parts.push("Shotgun＝QBがCenterから約5yd離れて立つ形");
+  if (/Doubles/i.test(name)) parts.push("Doubles＝Receiverが左2人・右2人の2×2配置");
+  if (/Trips Right/i.test(name)) parts.push("Trips Right＝右側にReceiverが3人いる配置");
+  else if (/Trips Left/i.test(name)) parts.push("Trips Left＝左側にReceiverが3人いる配置");
+  else if (/Trips/i.test(name)) parts.push("Trips＝片側にReceiverが3人いる配置");
+  if (/Bunch Right/i.test(name)) parts.push("Bunch Right＝右側でReceiver約3人が近くに固まる配置");
+  else if (/Bunch Left/i.test(name)) parts.push("Bunch Left＝左側でReceiver約3人が近くに固まる配置");
+  else if (/Bunch/i.test(name)) parts.push("Bunch＝Receiver約3人を近くに固めた配置");
+  if (/Empty/i.test(name)) parts.push("Empty＝BackfieldにRBを置かず、5人をPass Routeへ出せる形");
+  if (/Jet Motion/i.test(name)) parts.push("Jet Motion＝WRがSnap直前に高速で横切る動き");
+  if (/Orbit Motion/i.test(name)) parts.push("Orbit Motion＝WRがQBの後方を大きく回る動き");
+  if (/Heavy Wing/i.test(name)) parts.push("Heavy Wing＝TEなど大きな選手を片側へ集めたRun向け配置");
+  return parts.length ? parts : ["選手の立ち位置と人数を表すFormation名です。左右の人数差に注目しましょう。"];
+}
+
 export function GameApp() {
   const [screen, setScreen] = useState<Screen>("home");
   const [mode, setMode] = useState<Mode>("offense");
@@ -438,6 +478,11 @@ export function GameApp() {
         </section>
 
         <div className="mode-grid">
+          <button className="mode-card rookie" onClick={() => setScreen("academy")}>
+            <span className="mode-number">00</span>
+            <span className="mode-copy"><small>AMERICAN FOOTBALL 101</small><strong>超初心者キャンプ</strong><em>知識ゼロから8レッスン</em></span>
+            <span className="arrow">→</span>
+          </button>
           {(["offense", "defense"] as Mode[]).map((item) => (
             <button key={item} className={`mode-card ${item}`} onClick={() => startMode(item)}>
               <span className="mode-number">{item === "offense" ? "01" : "02"}</span>
@@ -457,10 +502,14 @@ export function GameApp() {
           <div><strong>{totalStars}</strong><span>STARS</span></div>
         </section>
 
-        <button className="text-button" onClick={() => setShowGuide(true)}>ポジションと遊び方を見る</button>
+        <button className="text-button" onClick={() => setShowGuide(true)}>用語集を開く</button>
         {showGuide && <GuideModal onClose={() => setShowGuide(false)} />}
       </main>
     );
+  }
+
+  if (screen === "academy") {
+    return <><BeginnerAcademy onBack={() => setScreen("home")} onGlossary={() => setShowGuide(true)} />{showGuide && <GuideModal onClose={() => setShowGuide(false)} />}</>;
   }
 
   if (screen === "stages") {
@@ -536,6 +585,11 @@ export function GameApp() {
               <button key={formation} className={selectedFormation === formation ? "selected" : ""} onClick={() => setSelectedFormation(formation)}>{formation}</button>
             ))}
           </div>
+          <div className="beginner-tip">
+            <small>BEGINNER TIP｜この名前の意味</small>
+            <strong>{selectedFormation}</strong>
+            {explainFormation(selectedFormation).map((line) => <p key={line}>{line}</p>)}
+          </div>
           {mode === "offense" && (
             <div className="motion-row">
               <span>MOTION</span>
@@ -551,6 +605,7 @@ export function GameApp() {
               </button>
             ))}
           </div>
+          <div className="beginner-tip call-tip"><small>BEGINNER TIP｜このプレーは？</small><strong>{selectedCall}</strong><p>{CALL_HELP[selectedCall]}</p></div>
           <button className="primary-button" onClick={snapBall}>SNAP THE BALL <span>→</span></button>
         </section>
       )}
@@ -609,18 +664,21 @@ export function GameApp() {
 }
 
 function GuideModal({ onClose }: { onClose: () => void }) {
-  const positions = [
-    ["QB", "攻撃の司令塔"], ["RB", "ボールを持って走る"], ["WR", "パスを受ける"], ["OL", "QBとRun Laneを守る"],
-    ["DL", "ラインを突破する"], ["LB", "RunとPassを読む"], ["CB", "WRをCoverする"], ["S", "守備の最後尾を守る"],
+  const glossary = [
+    { title: "試合の基本", items: [["Down", "攻撃の回数。4回以内に10yd進むと更新"], ["Distance", "First Downまでの残り距離"], ["LOS", "プレー開始時にボールが置かれる線"], ["Red Zone", "相手End Zoneまで20yd以内"]] },
+    { title: "攻撃ポジション", items: [["QB", "投げる・渡すを判断する司令塔"], ["RB", "主にボールを持って走る"], ["WR", "主にPassを受ける"], ["TE", "BlockとPass Catchの両方"], ["OL", "QBを守り、Runの道を作る5人"]] },
+    { title: "守備ポジション", items: [["DL", "最前列でOLを突破する"], ["LB", "Runと短いPassを読む"], ["CB", "主にWRをCoverする"], ["Safety", "後方から深いPassを守る"]] },
+    { title: "Formation", items: [["Singleback", "QB後方にRBが1人"], ["Shotgun", "QBがCenterから約5yd離れる"], ["Doubles", "Receiverが左右2人ずつ"], ["Trips", "片側にReceiverが3人"], ["Bunch", "Receiver約3人が近くに固まる"], ["Empty", "BackfieldにRBがいない"]] },
+    { title: "守備の読み", items: [["Box", "LOS周辺のRunに参加できる範囲"], ["Man", "決められた相手を追うCoverage"], ["Zone", "決められたエリアを守るCoverage"], ["Blitz", "通常より多くの選手でQBへPressure"], ["1-high", "深いSafetyが1人"], ["2-high", "深いSafetyが2人"], ["Nickel", "DBを5人に増やした守備"]] },
   ];
   return (
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="遊び方">
       <section className="guide-modal">
         <button className="modal-close" onClick={onClose} aria-label="閉じる">×</button>
-        <small>QUICK GUIDE</small><h2>フィールドの読み方</h2>
+        <small>ROOKIE GLOSSARY</small><h2>超初心者用語集</h2>
         <div className="guide-steps"><div><b>1</b><span><strong>配置を見る</strong><em>人数、深さ、立ち位置に注目</em></span></div><div><b>2</b><span><strong>反応を引き出す</strong><em>FormationとMotionを変更</em></span></div><div><b>3</b><span><strong>仮説を試す</strong><em>Callと結果からRuleを絞る</em></span></div></div>
-        <h3>POSITION</h3><div className="position-grid">{positions.map(([abbr, desc]) => <div key={abbr}><b>{abbr}</b><span>{desc}</span></div>)}</div>
-        <button className="primary-button" onClick={onClose}>フィールドへ戻る</button>
+        <div className="glossary-groups">{glossary.map((group) => <section key={group.title}><h3>{group.title}</h3><div className="position-grid">{group.items.map(([term, desc]) => <div key={term}><b>{term}</b><span>{desc}</span></div>)}</div></section>)}</div>
+        <button className="primary-button" onClick={onClose}>閉じる</button>
       </section>
     </div>
   );
