@@ -635,12 +635,22 @@ export function GameApp() {
       </section>
 
       {phase === "finished" && (
-        <section className="drive-finish">
+        <section className={`drive-finish ${!evaluated ? "selecting" : ""}`}>
           {!evaluated ? (
             <>
               <span className="finish-kicker">DRIVE COMPLETE</span>
               <h3>読みを確定しよう</h3>
               <p>目標：{stage.objective}<br />現在：{yards}yd</p>
+              <div className="finish-hypothesis-list" aria-label="最終仮説を選択">
+                <small>FINAL HYPOTHESIS｜相手の隠しルールは？</small>
+                {stage.hypotheses.map((item) => (
+                  <button key={item.id} className={selectedHypothesis === item.id ? "selected" : ""} onClick={() => setSelectedHypothesis(item.id)}>
+                    <i>{selectedHypothesis === item.id ? "✓" : ""}</i>
+                    <span><strong>{item.label}</strong><em>{item.detail}</em></span>
+                  </button>
+                ))}
+              </div>
+              {!selectedHypothesis && <p className="finish-help">仮説を1つ選ぶと確定できます。</p>}
               <button className="primary-button" disabled={!selectedHypothesis} onClick={evaluateDrive}>仮説を確定する</button>
             </>
           ) : hypothesisCorrect && objectiveMet ? (
