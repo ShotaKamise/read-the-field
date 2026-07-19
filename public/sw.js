@@ -1,5 +1,6 @@
-const CACHE = "read-the-field-v3";
-const SHELL = ["/", "/manifest.webmanifest", "/favicon.svg"];
+const CACHE = "read-the-field-v4";
+const SCOPE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
+const SHELL = [`${SCOPE}/`, `${SCOPE}/manifest.webmanifest`, `${SCOPE}/icon-192.png`, `${SCOPE}/icon-512.png`];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)));
@@ -17,5 +18,5 @@ self.addEventListener("fetch", (event) => {
     const copy = response.clone();
     caches.open(CACHE).then((cache) => cache.put(event.request, copy));
     return response;
-  }).catch(() => caches.match(event.request).then((cached) => cached || caches.match("/"))));
+  }).catch(() => caches.match(event.request).then((cached) => cached || caches.match(`${SCOPE}/`))));
 });
